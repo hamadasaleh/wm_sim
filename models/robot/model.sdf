@@ -1,0 +1,177 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <!--
+    The robot: a blue box on two wheels, a ball caster at the front,
+    a 360-degree lidar on top, and a wheel controller.
+
+    Gazebo topics it uses:
+      /cmd_vel                 speed commands in   (gz.msgs.Twist)
+      /model/robot/odometry    position out        (gz.msgs.Odometry)
+      /scan                    lidar distances out (gz.msgs.LaserScan)
+  -->
+  <model name="robot">
+
+    <!-- ===== Body ===== -->
+    <link name="chassis">
+      <pose>0 0 0.4 0 0 0</pose>
+      <inertial>
+        <mass>1.14395</mass>
+        <inertia>
+          <ixx>0.095329</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.381317</iyy><iyz>0</iyz>
+          <izz>0.476646</izz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><box><size>2.0 1.0 0.5</size></box></geometry>
+        <material>
+          <ambient>0.0 0.2 0.8 1</ambient>
+          <diffuse>0.0 0.2 0.8 1</diffuse>
+          <specular>0.3 0.3 0.3 1</specular>
+        </material>
+      </visual>
+      <collision name="collision">
+        <geometry><box><size>2.0 1.0 0.5</size></box></geometry>
+      </collision>
+
+      <!-- Small dark cylinder on top: just shows where the lidar is -->
+      <visual name="lidar_visual">
+        <pose>0 0 0.4 0 0 0</pose>
+        <geometry><cylinder><radius>0.1</radius><length>0.1</length></cylinder></geometry>
+        <material><ambient>0.2 0.2 0.2 1</ambient><diffuse>0.2 0.2 0.2 1</diffuse></material>
+      </visual>
+
+      <!-- ===== Lidar =====
+           360 beams in a circle, 10 m range, 10 scans per second.
+           Mounted above the wheels so it doesn't see the robot itself. -->
+      <sensor name="lidar" type="gpu_lidar">
+        <pose>0 0 0.5 0 0 0</pose>
+        <topic>scan</topic>
+        <update_rate>10</update_rate>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>360</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.14159</min_angle>
+              <max_angle>3.14159</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>1</samples>
+              <resolution>1</resolution>
+              <min_angle>0</min_angle>
+              <max_angle>0</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.15</min>
+            <max>10.0</max>
+            <resolution>0.01</resolution>
+          </range>
+        </lidar>
+      </sensor>
+    </link>
+
+    <!-- ===== Wheels ===== -->
+    <link name="left_wheel">
+      <pose relative_to="chassis">-0.5 0.6 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>1</mass>
+        <inertia>
+          <ixx>0.043333</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.043333</iyy><iyz>0</iyz>
+          <izz>0.08</izz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><cylinder><radius>0.4</radius><length>0.2</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.4</radius><length>0.2</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <link name="right_wheel">
+      <pose relative_to="chassis">-0.5 -0.6 0 -1.5707 0 0</pose>
+      <inertial>
+        <mass>1</mass>
+        <inertia>
+          <ixx>0.043333</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.043333</iyy><iyz>0</iyz>
+          <izz>0.08</izz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><cylinder><radius>0.4</radius><length>0.2</length></cylinder></geometry>
+        <material><ambient>0.1 0.1 0.1 1</ambient><diffuse>0.1 0.1 0.1 1</diffuse></material>
+      </visual>
+      <collision name="collision">
+        <geometry><cylinder><radius>0.4</radius><length>0.2</length></cylinder></geometry>
+      </collision>
+    </link>
+
+    <!-- ===== Ball caster at the front ===== -->
+    <frame name="caster_frame" attached_to="chassis">
+      <pose>0.8 0 -0.2 0 0 0</pose>
+    </frame>
+
+    <link name="caster">
+      <pose relative_to="caster_frame"/>
+      <inertial>
+        <mass>1</mass>
+        <inertia>
+          <ixx>0.016</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>0.016</iyy><iyz>0</iyz>
+          <izz>0.016</izz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><sphere><radius>0.2</radius></sphere></geometry>
+        <material><ambient>0.5 0.5 0.5 1</ambient><diffuse>0.5 0.5 0.5 1</diffuse></material>
+      </visual>
+      <collision name="collision">
+        <geometry><sphere><radius>0.2</radius></sphere></geometry>
+      </collision>
+    </link>
+
+    <!-- ===== Joints ===== -->
+    <joint name="left_wheel_joint" type="revolute">
+      <pose relative_to="left_wheel"/>
+      <parent>chassis</parent>
+      <child>left_wheel</child>
+      <axis>
+        <xyz expressed_in="__model__">0 1 0</xyz>
+        <limit><lower>-1.79769e+308</lower><upper>1.79769e+308</upper></limit>
+      </axis>
+    </joint>
+
+    <joint name="right_wheel_joint" type="revolute">
+      <pose relative_to="right_wheel"/>
+      <parent>chassis</parent>
+      <child>right_wheel</child>
+      <axis>
+        <xyz expressed_in="__model__">0 1 0</xyz>
+        <limit><lower>-1.79769e+308</lower><upper>1.79769e+308</upper></limit>
+      </axis>
+    </joint>
+
+    <joint name="caster_wheel" type="ball">
+      <parent>chassis</parent>
+      <child>caster</child>
+    </joint>
+
+    <!-- ===== Wheel controller: listens on /cmd_vel, publishes odometry ===== -->
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>1.2</wheel_separation>
+      <wheel_radius>0.4</wheel_radius>
+      <odom_publish_frequency>10</odom_publish_frequency>
+      <topic>cmd_vel</topic>
+    </plugin>
+
+  </model>
+</sdf>

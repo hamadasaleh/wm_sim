@@ -1,0 +1,242 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <!--
+    A walled yard: concrete floor on grass, a red box in the middle,
+    some barrels, crates and a pillar around the edges, and a green goal.
+    The robot (models/robot) starts at x=0, the goal is at x=10.
+  -->
+  <world name="my_world">
+
+    <!-- ===== World settings ===== -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <!-- Engine that makes all sensors (like the robot's lidar) produce data -->
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <scene>
+      <ambient>0.5 0.5 0.5 1</ambient>
+      <background>0.55 0.75 0.95 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.3 -0.9</direction>
+    </light>
+
+    <!-- ===== Ground ===== -->
+    <!-- Grass everywhere -->
+    <model name="grass">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>
+          <surface><friction><ode><mu>1.0</mu><mu2>1.0</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>
+          <material>
+            <ambient>0.25 0.45 0.15 1</ambient>
+            <diffuse>0.25 0.45 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Concrete floor inside the yard (visual only, sits just above the grass) -->
+    <model name="concrete_floor">
+      <static>true</static>
+      <pose>5 0 0.005 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>16 10 0.01</size></box></geometry>
+          <material>
+            <ambient>0.55 0.55 0.53 1</ambient>
+            <diffuse>0.55 0.55 0.53 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Start area (light blue, under the robot) -->
+    <model name="start">
+      <static>true</static>
+      <pose>0 0 0.012 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>2.6 1.8 0.01</size></box></geometry>
+          <material><ambient>0.5 0.7 1 1</ambient><diffuse>0.5 0.7 1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Goal area (green) -->
+    <model name="goal">
+      <static>true</static>
+      <pose>10 0 0.012 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>1.8 1.8 0.01</size></box></geometry>
+          <material><ambient>0 0.8 0 1</ambient><diffuse>0 0.8 0 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== Walls around the yard (x: -3 to 13, y: -5 to 5) ===== -->
+    <model name="wall_north">
+      <static>true</static>
+      <pose>5 5 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>16.2 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>16.2 0.2 1.5</size></box></geometry>
+          <material><ambient>0.75 0.68 0.58 1</ambient><diffuse>0.75 0.68 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_south">
+      <static>true</static>
+      <pose>5 -5 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>16.2 0.2 1.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>16.2 0.2 1.5</size></box></geometry>
+          <material><ambient>0.75 0.68 0.58 1</ambient><diffuse>0.75 0.68 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_west">
+      <static>true</static>
+      <pose>-3 0 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 10 1.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 10 1.5</size></box></geometry>
+          <material><ambient>0.75 0.68 0.58 1</ambient><diffuse>0.75 0.68 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_east">
+      <static>true</static>
+      <pose>13 0 0.75 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.2 10 1.5</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.2 10 1.5</size></box></geometry>
+          <material><ambient>0.75 0.68 0.58 1</ambient><diffuse>0.75 0.68 0.58 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== Main obstacle: red box between start and goal ===== -->
+    <model name="obstacle">
+      <static>true</static>
+      <pose>5 0 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1 1 1.2</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1 1 1.2</size></box></geometry>
+          <material><ambient>0.85 0.1 0.1 1</ambient><diffuse>0.85 0.1 0.1 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== Extra scenery (kept away from the driving route) ===== -->
+    <!-- Orange barrels -->
+    <model name="barrel_1">
+      <static>true</static>
+      <pose>3 -3.2 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.3</radius><length>1.2</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3</radius><length>1.2</length></cylinder></geometry>
+          <material><ambient>0.95 0.45 0.05 1</ambient><diffuse>0.95 0.45 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="barrel_2">
+      <static>true</static>
+      <pose>3.8 -3.8 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.3</radius><length>1.2</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3</radius><length>1.2</length></cylinder></geometry>
+          <material><ambient>0.95 0.45 0.05 1</ambient><diffuse>0.95 0.45 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="barrel_3">
+      <static>true</static>
+      <pose>8 -3.5 0.6 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.3</radius><length>1.2</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3</radius><length>1.2</length></cylinder></geometry>
+          <material><ambient>0.95 0.45 0.05 1</ambient><diffuse>0.95 0.45 0.05 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Wooden crates -->
+    <model name="crate_1">
+      <static>true</static>
+      <pose>5 4.2 0.6 0 0 0.3</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.2 1.2 1.2</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.2 1.2 1.2</size></box></geometry>
+          <material><ambient>0.55 0.38 0.2 1</ambient><diffuse>0.55 0.38 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="crate_2">
+      <static>true</static>
+      <pose>11.5 -3.5 0.6 0 0 -0.2</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.2 1.2 1.2</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.2 1.2 1.2</size></box></geometry>
+          <material><ambient>0.55 0.38 0.2 1</ambient><diffuse>0.55 0.38 0.2 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Concrete pillar -->
+    <model name="pillar">
+      <static>true</static>
+      <pose>-1.5 3.5 1.25 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.25</radius><length>2.5</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.25</radius><length>2.5</length></cylinder></geometry>
+          <material><ambient>0.7 0.7 0.7 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ===== The robot (loaded from models/robot) ===== -->
+    <include>
+      <uri>model://robot</uri>
+      <name>robot</name>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+  </world>
+</sdf>
