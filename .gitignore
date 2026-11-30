@@ -1,0 +1,5 @@
+outputs/
+.stable-wm/
+# pixi environments
+.pixi/*
+!.pixi/config.toml

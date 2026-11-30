@@ -1,0 +1,27 @@
+[workspace]
+channels = ['conda-forge']
+name = "wm-uv-poc"
+platforms = ['linux-64']
+version = "0.1.0"
+
+[tasks]
+pusht_decomp = 'zstd -d $STABLEWM_HOME/pusht_expert_train.h5.zst'
+train = 'python le-wm/train.py data=pusht'
+convert-pusht = '''python -c "
+import os, stable_worldmodel as swm
+home = os.environ['STABLEWM_HOME']
+swm.data.convert(f'{home}/pusht_expert_train.h5', f'{home}/datasets/pusht_expert_train.lance', source_format='hdf5', dest_format='lance')
+"'''
+
+[dependencies]
+python="3.12.*"
+tar = ">=1.35,<2"
+zstd = ">=1.6.0,<2"
+
+
+[activation.env]
+STABLEWM_HOME = "$PIXI_PROJECT_ROOT/.stable-wm"
+
+[pypi-dependencies]
+stable-worldmodel = { version = ">=0.1.1, <0.2", extras = ["all"] }
+stable-pretraining = ">=0.1.8, <0.2"
