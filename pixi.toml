@@ -1,0 +1,56 @@
+[workspace]
+authors = ["Hamada Saleh <hamada.kslh@gmail.com>"]
+channels = ["conda-forge"]
+name = "wm_sim"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+# Base deps (used by the default env, and by "ml" too)
+[dependencies]
+python = "3.10.*"
+
+
+[tasks]
+
+[activation.env]
+STABLEWM_HOME = "$PIXI_PROJECT_ROOT/.stable-wm"
+
+# ML feature
+[feature.ml.dependencies]
+huggingface_hub = "*"
+
+[feature.ml.pypi-dependencies]
+stable-pretraining = "*"
+stable-worldmodel = { version = "*", extras = ["all"] }
+imageio = "*"
+pyarrow = "<21"
+
+[feature.ml.tasks]
+# model checkpoints
+dl_pusht_ckpt = 'hf download quentinll/lewm-pusht --local-dir $STABLEWM_HOME/hf_pusht'
+dl_cube_ckpt = 'hf download quentinll/lewm-pusht --local-dir $STABLEWM_HOME/hf_cube'
+dl_tworooms_ckpt = 'hf download quentinll/lewm-pusht --local-dir $STABLEWM_HOME/hf_tworooms'
+dl_reacher_ckpt = 'hf download quentinll/lewm-pusht --local-dir $STABLEWM_HOME/hf_reacher'
+dl_ckpt = { depends-on = ["dl_cube_ckpt", "dl_tworooms_ckpt", "dl_reacher_ckpt"] }
+convert-ckpt = "python le-wm/convert_checkpoints.py"
+setup-models = { depends-on = ["dl_ckpt", "convert-ckpt"] }
+
+# datasets
+download-data-pusht = "hf download quentinll/lewm-pusht pusht_expert_train.h5.zst --repo-type dataset --local-dir $STABLEWM_HOME/raw"
+unpack-data-pusht = "zstd -d $STABLEWM_HOME/raw/pusht_expert_train.h5.zst -o $STABLEWM_HOME/datasets/pusht_expert_train.h5"
+convert-data-pusht = '''python -c "
+import os, stable_worldmodel as swm
+home = os.environ['STABLEWM_HOME']
+swm.data.convert(f'{home}/datasets/pusht_expert_train.h5', f'{home}/datasets/pusht_expert_train.lance', source_format='hdf5', dest_format='lance')
+"'''
+data-pusht = { depends-on = ["download-data-pusht", "unpack-data-pusht", "convert-data-pusht"] }
+
+[feature.ml.tasks.eval]
+# pixi run -e ml eval pusht pusht
+args = [{ arg = "env", default = "pusht" }, { arg = "ckpt", default = "pusht" }]
+cmd = "python le-wm/eval.py --config-name={{ env }}.yaml policy=lewm-{{ ckpt }}"
+
+
+[environments]
+ml = ["ml"]
+
